@@ -515,16 +515,16 @@ const external=(url,label)=>`<a class="out" href="${url}" target="_blank" rel="n
  <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16 16 4M5 4h11v11"/></svg></a>`
 // Each project keeps its own playback position across language and category changes.
 function projectFilm(name,width,height,labels){
-  const video=document.getElementById('film-player').content.querySelector('video').cloneNode()
+  const video=document.importNode(document.getElementById('film-player').content.querySelector('video'),false)
   video.width=width
   video.height=height
   video.poster='media/'+name+'.jpg'
   // Use the fast-start H.264/AAC files on desktop and mobile alike.
   video.muted=false
-  video.src='media/'+name+'.mp4'
+  const url=new URL('media/'+name+'.mp4',document.baseURI).href
   const direct=document.createElement('a')
   direct.className='film-fallback'
-  direct.href=video.src
+  direct.href=url
   direct.target='_blank'
   direct.rel='noopener'
   direct.hidden=true
@@ -542,6 +542,7 @@ function projectFilm(name,width,height,labels){
       video.setAttribute('aria-label',t(...labels))
       direct.textContent=t('Open video directly','直接打开视频')
       frame.append(video,direct)
+      if(!video.hasAttribute('src'))video.src=url
       observer?.observe(video)
     },
     pause(){
